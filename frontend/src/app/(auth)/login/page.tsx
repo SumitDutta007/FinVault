@@ -93,9 +93,9 @@ export default function LoginPage() {
       </Card>
 
       {/* Dev hint */}
-      {process.env.NODE_ENV === 'development' && (
+      {process.env.NODE_ENV === 'production' && (
   <div className="text-xs text-center text-muted-foreground space-y-1">
-    <p className="font-medium text-foreground/60">Dev Credentials</p>
+    <p className="font-medium text-foreground/60">Dev Credentials (Visible only for the sake of assignment. In real production won't be visible)</p>
     <p>Admin: admin@finvault.dev / Admin@1234</p>
     <p className="text-muted-foreground/60">
       New registrations default to Viewer role.
