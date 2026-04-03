@@ -61,8 +61,6 @@ export default function RecordsFilterBar({ onFilter, isLoading }: RecordsFilterB
     endDate:   undefined,
     sortBy:    'date',
     sortOrder: 'desc',
-    page:      1,
-    limit:     20,
   });
 };
 

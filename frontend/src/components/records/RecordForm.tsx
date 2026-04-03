@@ -13,7 +13,7 @@ import {
   SelectTrigger, SelectValue,
 } from '@/components/ui/select';
 import { CATEGORIES, RECORD_TYPES } from '@/lib/constants';
-import { recordSchema, RecordFormData } from '@/lib/schemas/record.schema';
+import { recordSchema, RecordFormData, RecordFormInput } from '@/lib/schemas/record.schema';
 import { FinancialRecord } from '@/types';
 import { capitalize } from '@/lib/utils';
 
@@ -34,7 +34,7 @@ export default function RecordForm({
     watch,
     reset,
     formState: { errors },
-  } = useForm<RecordFormData>({
+  } = useForm<RecordFormInput, unknown, RecordFormData>({
     resolver: zodResolver(recordSchema),
     defaultValues: {
       amount:   defaultValues?.amount ? Number(defaultValues.amount) : undefined,

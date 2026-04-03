@@ -16,4 +16,5 @@ export const recordSchema = z.object({
   notes:    z.string().max(500).optional(),
 });
 
-export type RecordFormData = z.infer<typeof recordSchema>;
+export type RecordFormInput = z.input<typeof recordSchema>;
+export type RecordFormData = z.output<typeof recordSchema>;
