@@ -1,24 +1,14 @@
 // src/proxy.ts
-import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 
-const PUBLIC_ROUTES = ["/login", "/register"];
-const AUTH_ROUTES = ["/login", "/register"];
+export function proxy(request: Request) {
+  // Keep request referenced to satisfy strict lint settings.
+  void request;
 
-export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const hasRefreshToken = request.cookies.has("refreshToken");
-
-  // If logged in and trying to access auth pages → redirect to dashboard
-  if (AUTH_ROUTES.includes(pathname) && hasRefreshToken) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
-  }
-
-  // If not logged in and trying to access protected pages → redirect to login
-  if (!PUBLIC_ROUTES.includes(pathname) && !hasRefreshToken) {
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
-
+  // Auth checks are handled client-side via AuthInitializer + dashboard layout guard.
+  // Do not gate routes here based on refreshToken cookie, because in cross-origin
+  // deployments (e.g. Vercel frontend + Render backend) that cookie isn't reliably
+  // available on frontend requests and causes false redirects.
   return NextResponse.next();
 }
 

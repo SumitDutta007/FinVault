@@ -29,8 +29,14 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       await login(data.email, data.password);
-    } catch (err: any) {
-      const message = err?.response?.data?.message ?? 'Login failed. Try again.';
+    } catch (err: unknown) {
+      const message =
+        typeof err === 'object' &&
+        err !== null &&
+        'response' in err &&
+        typeof (err as { response?: { data?: { message?: string } } }).response?.data?.message === 'string'
+          ? (err as { response?: { data?: { message?: string } } }).response!.data!.message!
+          : 'Login failed. Try again.';
       toast.error(message);
     } finally {
       setIsLoading(false);
@@ -95,7 +101,7 @@ export default function LoginPage() {
       {/* Dev hint */}
       {process.env.NODE_ENV === 'production' && (
   <div className="text-xs text-center text-muted-foreground space-y-1">
-    <p className="font-medium text-foreground/60">Dev Credentials (Visible only for the sake of assignment. In real production won't be visible)</p>
+  <p className="font-medium text-foreground/60">Dev Credentials (Visible only for the sake of assignment. In real production won&apos;t be visible)</p>
     <p>Admin: admin@finvault.dev / Admin@1234</p>
     <p className="text-muted-foreground/60">
       New registrations default to Viewer role.
