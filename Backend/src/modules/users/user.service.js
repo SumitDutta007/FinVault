@@ -1,14 +1,14 @@
 // src/modules/users/user.service.js
-import bcrypt from 'bcryptjs';
-import { query } from '../../config/db.js';
-import { withCache, invalidateCache } from '../../utils/cache.js';
-import { getPagination } from '../../utils/paginate.js';
-import { env } from '../../config/env.js';
+import bcrypt from "bcryptjs";
+import { query } from "../../config/db.js";
+import { env } from "../../config/env.js";
+import { invalidateCache, withCache } from "../../utils/cache.js";
 import {
-  NotFoundError,
   ConflictError,
+  NotFoundError,
   UnauthorizedError,
-} from '../../utils/errors.js';
+} from "../../utils/errors.js";
+import { getPagination } from "../../utils/paginate.js";
 
 const USER_TTL = 900; // 15 min
 
@@ -20,13 +20,19 @@ const safeUser = (u) => {
 export const listUsers = async ({ role, status, page, limit }) => {
   const { limit: safeLimit, offset, buildMeta } = getPagination(page, limit);
 
-  const conditions = ['deleted_at IS NULL'];
+  const conditions = ["deleted_at IS NULL"];
   const params = [];
 
-  if (role)   { params.push(role);   conditions.push(`role = $${params.length}`);   }
-  if (status) { params.push(status); conditions.push(`status = $${params.length}`); }
+  if (role) {
+    params.push(role);
+    conditions.push(`role = $${params.length}`);
+  }
+  if (status) {
+    params.push(status);
+    conditions.push(`status = $${params.length}`);
+  }
 
-  const where = conditions.join(' AND ');
+  const where = conditions.join(" AND ");
 
   const [dataResult, countResult] = await Promise.all([
     query(
@@ -35,7 +41,7 @@ export const listUsers = async ({ role, status, page, limit }) => {
        WHERE ${where}
        ORDER BY created_at DESC
        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
-      [...params, safeLimit, offset]
+      [...params, safeLimit, offset],
     ),
     query(`SELECT COUNT(*) FROM users WHERE ${where}`, params),
   ]);
@@ -49,9 +55,9 @@ export const getUserById = async (id) => {
     const { rows } = await query(
       `SELECT id, name, email, role, status, created_at, updated_at
        FROM users WHERE id = $1 AND deleted_at IS NULL`,
-      [id]
+      [id],
     );
-    if (!rows.length) throw new NotFoundError('User not found');
+    if (!rows.length) throw new NotFoundError("User not found");
     return rows[0];
   });
 };
@@ -62,16 +68,22 @@ export const updateUser = async (id, updates) => {
   const fields = [];
   const params = [];
 
-  if (updates.role)   { params.push(updates.role);   fields.push(`role = $${params.length}`);   }
-  if (updates.status) { params.push(updates.status); fields.push(`status = $${params.length}`); }
+  if (updates.role) {
+    params.push(updates.role);
+    fields.push(`role = $${params.length}`);
+  }
+  if (updates.status) {
+    params.push(updates.status);
+    fields.push(`status = $${params.length}`);
+  }
 
   params.push(id);
 
   const { rows } = await query(
-    `UPDATE users SET ${fields.join(', ')}
+    `UPDATE users SET ${fields.join(", ")}
      WHERE id = $${params.length} AND deleted_at IS NULL
      RETURNING id, name, email, role, status, created_at, updated_at`,
-    params
+    params,
   );
 
   // Invalidate both user cache and session cache
@@ -82,16 +94,16 @@ export const updateUser = async (id, updates) => {
 
 export const deleteUser = async (id, requesterId) => {
   if (id === requesterId)
-    throw new ConflictError('You cannot delete your own account');
+    throw new ConflictError("You cannot delete your own account");
 
   const { rows } = await query(
     `UPDATE users SET deleted_at = NOW()
      WHERE id = $1 AND deleted_at IS NULL
      RETURNING id`,
-    [id]
+    [id],
   );
 
-  if (!rows.length) throw new NotFoundError('User not found');
+  if (!rows.length) throw new NotFoundError("User not found");
 
   await invalidateCache(`user:${id}`, `session:${id}`);
 };
@@ -101,13 +113,13 @@ export const getMe = (id) => getUserById(id);
 export const updateMe = async (id, { name, currentPassword, newPassword }) => {
   if (newPassword) {
     const { rows } = await query(
-      'SELECT password_hash FROM users WHERE id = $1 AND deleted_at IS NULL',
-      [id]
+      "SELECT password_hash FROM users WHERE id = $1 AND deleted_at IS NULL",
+      [id],
     );
-    if (!rows.length) throw new NotFoundError('User not found');
+    if (!rows.length) throw new NotFoundError("User not found");
 
     const valid = await bcrypt.compare(currentPassword, rows[0].password_hash);
-    if (!valid) throw new UnauthorizedError('Current password is incorrect');
+    if (!valid) throw new UnauthorizedError("Current password is incorrect");
   }
 
   const fields = [];
@@ -124,15 +136,15 @@ export const updateMe = async (id, { name, currentPassword, newPassword }) => {
     fields.push(`password_hash = $${params.length}`);
   }
 
-  if (!fields.length) throw new ConflictError('No valid fields to update');
+  if (!fields.length) throw new ConflictError("No valid fields to update");
 
   params.push(id);
 
   const { rows } = await query(
-    `UPDATE users SET ${fields.join(', ')}
+    `UPDATE users SET ${fields.join(", ")}
      WHERE id = $${params.length} AND deleted_at IS NULL
      RETURNING id, name, email, role, status, created_at, updated_at`,
-    params
+    params,
   );
 
   await invalidateCache(`user:${id}`, `session:${id}`);

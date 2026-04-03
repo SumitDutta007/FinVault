@@ -1,17 +1,24 @@
 // src/app/(auth)/login/page.tsx
-'use client';
+"use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2, TrendingUp } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import FormField from '@/components/shared/FormField';
-import { useAuth } from '@/hooks/useAuth';
-import { loginSchema, LoginFormData } from '@/lib/schemas/auth.schema';
-import { toast } from 'sonner';
+import FormField from "@/components/shared/FormField";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { useAuth } from "@/hooks/useAuth";
+import { LoginFormData, loginSchema } from "@/lib/schemas/auth.schema";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2, TrendingUp } from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -31,12 +38,14 @@ export default function LoginPage() {
       await login(data.email, data.password);
     } catch (err: unknown) {
       const message =
-        typeof err === 'object' &&
+        typeof err === "object" &&
         err !== null &&
-        'response' in err &&
-        typeof (err as { response?: { data?: { message?: string } } }).response?.data?.message === 'string'
-          ? (err as { response?: { data?: { message?: string } } }).response!.data!.message!
-          : 'Login failed. Try again.';
+        "response" in err &&
+        typeof (err as { response?: { data?: { message?: string } } }).response
+          ?.data?.message === "string"
+          ? (err as { response?: { data?: { message?: string } } }).response!
+              .data!.message!
+          : "Login failed. Try again.";
       toast.error(message);
     } finally {
       setIsLoading(false);
@@ -45,7 +54,6 @@ export default function LoginPage() {
 
   return (
     <div className="w-full max-w-md space-y-6">
-
       {/* Brand */}
       <div className="flex flex-col items-center space-y-2">
         <div className="flex items-center gap-2">
@@ -71,26 +79,29 @@ export default function LoginPage() {
               type="email"
               placeholder="you@example.com"
               error={errors.email?.message}
-              {...register('email')}
+              {...register("email")}
             />
             <FormField
               label="Password"
               type="password"
               placeholder="••••••••"
               error={errors.password?.message}
-              {...register('password')}
+              {...register("password")}
             />
           </CardContent>
 
           <CardFooter className="flex flex-col gap-3 pt-2">
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isLoading ? 'Signing in...' : 'Sign In'}
+              {isLoading ? "Signing in..." : "Sign In"}
             </Button>
 
             <p className="text-sm text-muted-foreground text-center">
-              Don&apos;t have an account?{' '}
-              <Link href="/register" className="text-primary hover:underline font-medium">
+              Don&apos;t have an account?{" "}
+              <Link
+                href="/register"
+                className="text-primary hover:underline font-medium"
+              >
                 Register
               </Link>
             </p>
@@ -99,16 +110,19 @@ export default function LoginPage() {
       </Card>
 
       {/* Dev hint */}
-      {process.env.NODE_ENV === 'production' && (
-  <div className="text-xs text-center text-muted-foreground space-y-1">
-  <p className="font-medium text-foreground/60">Dev Credentials (Visible only for the sake of assignment. In real production won&apos;t be visible)</p>
-    <p>Admin: admin@finvault.dev / Admin@1234</p>
-    <p className="text-muted-foreground/60">
-      New registrations default to Viewer role.
-      Login as admin to promote users.
-    </p>
-  </div>
-)}
+      {process.env.NODE_ENV === "production" && (
+        <div className="text-xs text-center text-muted-foreground space-y-1">
+          <p className="font-medium text-foreground/60">
+            Dev Credentials (Visible only for the sake of assignment. In real
+            production won&apos;t be visible)
+          </p>
+          <p>Admin: admin@finvault.dev / Admin@1234</p>
+          <p className="text-muted-foreground/60">
+            New registrations default to Viewer role. Login as admin to promote
+            users.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
