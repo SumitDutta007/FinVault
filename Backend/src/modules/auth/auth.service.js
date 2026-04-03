@@ -31,7 +31,7 @@ export const register = async ({ name, email, password, role = 'viewer' }) => {
 
 export const login = async ({ email, password }) => {
   const { rows } = await query(
-    `SELECT id, name, email, password_hash, role, status
+    `SELECT id, name, email, password_hash, role, status, created_at
      FROM users WHERE email = $1 AND deleted_at IS NULL`,
     [email]
   );

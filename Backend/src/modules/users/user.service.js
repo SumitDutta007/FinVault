@@ -70,7 +70,7 @@ export const updateUser = async (id, updates) => {
   const { rows } = await query(
     `UPDATE users SET ${fields.join(', ')}
      WHERE id = $${params.length} AND deleted_at IS NULL
-     RETURNING id, name, email, role, status, updated_at`,
+     RETURNING id, name, email, role, status, created_at, updated_at`,
     params
   );
 
@@ -131,7 +131,7 @@ export const updateMe = async (id, { name, currentPassword, newPassword }) => {
   const { rows } = await query(
     `UPDATE users SET ${fields.join(', ')}
      WHERE id = $${params.length} AND deleted_at IS NULL
-     RETURNING id, name, email, role, status, updated_at`,
+     RETURNING id, name, email, role, status, created_at, updated_at`,
     params
   );
 
